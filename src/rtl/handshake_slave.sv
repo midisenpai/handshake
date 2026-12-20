@@ -68,15 +68,21 @@ module handshake_slave #(parameter
 	if(handshake_expect_inbox.num() == 0) begin
 	  // Fail, no expected beat, but a beat was found
 	  $display("%t: %s - Received: '%x' - Expected: '' [ERROR - No expected data]", $time, IFACE_NAME, conn.data);
-	  $fatal("No data expected on %s, found: '%x'", IFACE_NAME, conn.data);
+	  $fatal(1, "No data expected on %s, found: '%x'", IFACE_NAME, conn.data);
 
 	end else begin
 	  // Get the expected beat
 	  handshake_expect_inbox.get(temp_check);
-	  assert(conn.data == temp_check.data);
-	  $display("%t: %s - Received: '%x'", $time, IFACE_NAME, conn.data);
-	  $display("%t: %s - Expected: '%x'", $time, IFACE_NAME, temp_check.data);
-	  $fatal("No data expected on %s, found: '%x'", IFACE_NAME, conn.data);
+
+	  // Only a mismatch is fatal (!== so X/Z bits count as a mismatch)
+	  if(conn.data !== temp_check.data) begin
+	    $display("%t: %s - Received: '%x' - Expected: '%x' [ERROR - MISMATCH]", $time, IFACE_NAME, conn.data, temp_check.data);
+	    $fatal(1, "Data mismatch on %s, received: '%x', expected: '%x'", IFACE_NAME, conn.data, temp_check.data);
+
+	  end else if(VERBOSE == "TRUE") begin
+	    $display("%t: %s - Received: '%x' - Expected: '%x'", $time, IFACE_NAME, conn.data, temp_check.data);
+
+	  end
 	end // else: !if(handshake_expect_inbox.num() == 0)
       end // else: !if(FAIL_ON_MISMATCH == 0)
 
