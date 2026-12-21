@@ -1,5 +1,5 @@
 CAPI=2:
-name: midisenpai:comm:handshake:0.1.6
+name: midisenpai:comm:handshake:0.1.7
 description: The core hardware handshake
 
 filesets:

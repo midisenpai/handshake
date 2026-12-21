@@ -106,13 +106,13 @@ module handshake_master #(parameter
 		  $display("%t: %s - Write Data - '%X'", $time, IFACE_NAME, temp_beat.data);
 	       end
 
-	       @(negedge conn.clk)
-		 if(conn.ready == '0) begin
-		    wait(conn.ready == '1);
-		 end
-
-	       // Wait for device ready
-	       @(posedge conn.clk && conn.ready == '1);
+	       // The beat is taken at the first rising clock edge that finds
+	       // ready high, and at no other time. (Waiting for ready and then
+	       // for the edge goes wrong with a slave that drops ready again
+	       // before the edge, which the protocol allows: a ready that then
+	       // rises just after a later edge was taken for a transfer, and
+	       // the beat was lost.)
+	       do @(posedge conn.clk); while (conn.ready !== 1'b1);
 
 	    end else begin
 	       write_beat(empty_beat);
